@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beraká — Agendamento</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul:       #0a2a6e;
+  --azul-med:   #1a4bbf;
+  --azul-claro: #2d65d4;
+  --azul-suave: #6b9aee;
+  --bg:         #f0f5ff;
+  --bg2:        #dce8fa;
+  --text:       #0a1a3a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+/* HEADER */
+header {
+  background:var(--azul);
+  padding:2.5rem 2rem 2rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+header::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,transparent,#a8c8ff,transparent);
+}
+.logo-tag {
+  display:inline-block;
+  font-size:0.68rem; font-weight:500;
+  letter-spacing:0.35em; text-transform:uppercase;
+  color:#a8c8ff; margin-bottom:0.75rem;
+}
+h1 {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.9rem,5vw,3rem);
+  font-weight:700; color:#f0f5ff;
+  line-height:1.1; letter-spacing:-0.02em;
+}
+.subtitle { color:rgba(240,245,255,0.55); font-size:0.9rem; margin-top:0.5rem; }
+
+/* INSTRUÇÃO */
+.instrucao {
+  background:var(--azul-med);
+  color:#f0f5ff;
+  padding:1.2rem 1.5rem;
+  text-align:center;
+  font-size:0.86rem;
+  display:flex; align-items:center; justify-content:center; gap:0.5rem;
+}
+
+/* CONTAINER */
+.container { max-width:860px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+
+/* NAV MÊS */
+.nav-mes {
+  display:flex; align-items:center; justify-content:space-between;
+  background:white; border-radius:14px;
+  padding:0.9rem 1.4rem; margin-bottom:1.25rem;
+  box-shadow:0 2px 18px rgba(10,42,110,0.08);
+}
+.nav-btn {
+  width:40px; height:40px; border-radius:50%;
+  border:2px solid var(--bg2); background:none;
+  cursor:pointer; font-size:1.2rem; font-weight:700;
+  color:var(--azul); transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+}
+.nav-btn:hover { background:var(--azul); color:#fff; border-color:var(--azul); }
+.mes-titulo {
+  font-family:'Playfair Display',serif;
+  font-size:1.4rem; font-weight:700; color:var(--azul);
+  text-align:center;
+}
+.mes-titulo small {
+  display:block; font-family:'DM Sans',sans-serif;
+  font-size:0.72rem; color:var(--azul-suave);
+  letter-spacing:0.1em; text-transform:uppercase; margin-top:0.1rem;
+}
+
+/* CALENDÁRIO */
+.calendario {
+  background:white; border-radius:18px; overflow:hidden;
+  box-shadow:0 4px 35px rgba(10,42,110,0.1);
+}
+.dias-semana {
+  display:grid; grid-template-columns:repeat(7,1fr);
+  background:var(--azul); padding:0.65rem 0;
+}
+.dia-semana {
+  text-align:center; font-size:0.68rem; font-weight:500;
+  letter-spacing:0.1em; text-transform:uppercase;
+  color:rgba(240,245,255,0.55);
+}
+.dias-semana .dia-semana:first-child,
+.dias-semana .dia-semana:last-child { color:#a8c8ff; }
+
+.grade {
+  display:grid; grid-template-columns:repeat(7,1fr);
+  gap:1px; background:var(--bg2); padding:1px;
+}
+.cel {
+  background:white; aspect-ratio:1; min-height:50px;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  cursor:pointer; position:relative;
+  transition:all 0.18s; user-select:none;
+}
+.cel:hover { background:var(--azul); z-index:2; transform:scale(1.08); border-radius:10px; box-shadow:0 6px 20px rgba(10,42,110,0.3); }
+.cel:hover .num { color:#f0f5ff; font-weight:700; }
+.cel:hover .wicon { opacity:1; transform:scale(1); }
+.cel.vazio { background:var(--bg); opacity:0.4; cursor:default; }
+.cel.vazio:hover { transform:none; box-shadow:none; background:var(--bg); }
+.cel.hoje { background:var(--bg); }
+.cel.hoje .num { color:var(--azul-med); font-weight:700; }
+.cel.hoje::after { content:''; position:absolute; bottom:5px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#a8c8ff; }
+.cel.passado { opacity:0.3; cursor:not-allowed; }
+.cel.passado:hover { background:white; transform:none; box-shadow:none; }
+.cel.fds:not(.vazio):not(.passado) .num { color:var(--azul-claro); }
+.num {
+  font-family:'Playfair Display',serif;
+  font-size:1.05rem; color:var(--text); transition:all 0.18s; line-height:1;
+}
+.wicon { font-size:0.7rem; opacity:0; transform:scale(0.4); transition:all 0.2s; color:#25D366; margin-top:3px; }
+
+/* LEGENDA */
+.legenda { display:flex; gap:1.5rem; justify-content:center; margin-top:1.4rem; flex-wrap:wrap; }
+.leg-item { display:flex; align-items:center; gap:0.45rem; font-size:0.76rem; color:#666; }
+.leg-dot { width:9px; height:9px; border-radius:50%; }
+
+/* CARD INFO */
+.card-info {
+  margin-top:2rem; background:var(--azul); border-radius:14px;
+  padding:1.4rem 1.8rem; display:flex; align-items:center; gap:1.25rem; color:#f0f5ff;
+}
+.card-info .ico { font-size:2.2rem; flex-shrink:0; }
+.card-info h3 { font-family:'Playfair Display',serif; font-size:1.05rem; margin-bottom:0.2rem; }
+.card-info p { font-size:0.81rem; opacity:0.65; line-height:1.5; }
+
+/* GALERIA */
+.gal-titulo { text-align:center; margin-top:2.5rem; margin-bottom:1rem; }
+.gal-titulo h2 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--azul); }
+.gal-titulo p { font-size:0.82rem; color:var(--azul-suave); margin-top:0.25rem; }
+.galeria { display:grid; grid-template-columns:repeat(2,1fr); gap:0.8rem; }
+@media(min-width:600px){ .galeria { grid-template-columns:repeat(3,1fr); } }
+.gal-card {
+  border-radius:16px; padding:1.4rem 1rem 1.2rem;
+  background:linear-gradient(135deg, var(--gc1), var(--gc2));
+  box-shadow:0 4px 20px rgba(10,42,110,0.18);
+  transition:transform 0.25s, box-shadow 0.25s;
+  text-align:center; cursor:default;
+  position:relative; overflow:hidden;
+}
+.gal-card::before {
+  content:''; position:absolute; top:-30px; right:-30px;
+  width:90px; height:90px; border-radius:50%;
+  background:rgba(255,255,255,0.06);
+}
+.gal-card:hover { transform:translateY(-4px) scale(1.03); box-shadow:0 12px 35px rgba(10,42,110,0.28); }
+.gc-emoji { font-size:2.2rem; margin-bottom:0.5rem; display:block; }
+.gc-nome { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:white; line-height:1.2; }
+.gc-heb { font-size:0.8rem; color:rgba(255,255,255,0.65); margin:0.2rem 0 0.5rem; letter-spacing:0.04em; }
+.gc-desc { font-size:0.72rem; color:rgba(255,255,255,0.55); line-height:1.4; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:2rem; left:50%;
+  transform:translateX(-50%) translateY(120px);
+  background:var(--azul); color:#f0f5ff;
+  padding:0.8rem 1.6rem; border-radius:50px;
+  font-size:0.86rem; font-weight:500;
+  box-shadow:0 8px 30px rgba(10,42,110,0.35);
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  z-index:999; white-space:nowrap; pointer-events:none;
+  border:1px solid rgba(168,200,255,0.4);
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* FOOTER */
+footer { text-align:center; padding:1.8rem; color:rgba(10,42,110,0.3); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; }
+
+/* RESPONSIVO */
+@media(max-width:480px){
+  .container { padding:1rem 0.75rem 3rem; }
+  .num { font-size:0.9rem; }
+  .cel { min-height:40px; }
+  .card-info { flex-direction:column; text-align:center; }
+  .nav-mes { padding:0.7rem 1rem; }
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(10,26,80,0.65);
+  backdrop-filter:blur(6px);
+  z-index:500;
+  align-items:center; justify-content:center; padding:1.25rem;
+}
+.modal-overlay.show { display:flex; }
+
+.modal {
+  background:white; border-radius:22px;
+  padding:1.75rem 1.5rem 1.5rem;
+  max-width:410px; width:100%;
+  box-shadow:0 25px 70px rgba(10,42,110,0.3);
+  max-height:90vh; overflow-y:auto;
+}
+
+/* STEPS BAR */
+.steps-bar {
+  display:flex; align-items:center; justify-content:center;
+  gap:0; margin-bottom:0.25rem;
+}
+.sdot {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--bg2); color:var(--azul-suave);
+  font-size:0.75rem; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s; border:2px solid var(--bg2); flex-shrink:0;
+}
+.sdot.ativo { background:var(--azul); color:white; border-color:var(--azul); box-shadow:0 3px 10px rgba(10,42,110,0.3); }
+.sdot.feito { background:var(--azul-suave); color:white; border-color:var(--azul-suave); }
+.sline { width:28px; height:2px; background:var(--bg2); transition:background 0.3s; }
+.sline.feito { background:var(--azul-suave); }
+.steps-labels {
+  display:flex; justify-content:space-between;
+  margin-bottom:1.25rem; padding:0 0px;
+}
+.steps-labels span {
+  font-size:0.62rem; color:var(--azul-suave);
+  font-weight:500; letter-spacing:0.05em; text-transform:uppercase;
+  width:28px; text-align:center;
+}
+
+.modal-data { font-size:0.8rem; color:var(--azul-suave); text-align:center; margin-bottom:1rem; letter-spacing:0.04em; text-transform:uppercase; }
+
+/* STEP CONTENT */
+.step-pane { display:none; animation:fadeUp 0.3s ease; }
+.step-pane.ativo { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+.step-icon { font-size:2.2rem; text-align:center; margin-bottom:0.4rem; }
+.step-titulo { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--azul); text-align:center; margin-bottom:1rem; }
+
+/* FESTAS GRID */
+.festas-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-bottom:1.1rem; }
+.festa-card {
+  border:2px solid var(--bg2); border-radius:13px;
+  padding:0.9rem 0.5rem; cursor:pointer;
+  transition:all 0.2s; background:white; text-align:center;
+}
+.festa-card:hover { border-color:var(--azul); background:var(--bg); transform:scale(1.03); box-shadow:0 4px 14px rgba(10,42,110,0.12); }
+.festa-card.sel { background:var(--azul); border-color:var(--azul); transform:scale(1.03); box-shadow:0 4px 14px rgba(10,42,110,0.25); }
+.festa-card.sel .fnome, .festa-card.sel .fheb { color:white; }
+.femoji { font-size:1.7rem; margin-bottom:0.35rem; display:block; }
+.fnome { font-family:'Playfair Display',serif; font-size:0.88rem; color:var(--azul); font-weight:700; line-height:1.2; }
+.fheb { font-size:0.7rem; color:var(--azul-suave); margin-top:0.15rem; }
+
+/* SEGURANÇAS COUNTER */
+.seg-box { background:var(--bg); border-radius:13px; padding:1rem; margin-bottom:1.1rem; text-align:center; }
+.seg-counter { display:flex; align-items:center; justify-content:center; gap:1.25rem; margin-bottom:0.75rem; }
+.seg-btn {
+  width:38px; height:38px; border-radius:50%;
+  border:2px solid var(--azul); background:white;
+  color:var(--azul); font-size:1.3rem; font-weight:700;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all 0.15s;
+}
+.seg-btn:hover { background:var(--azul); color:white; }
+.seg-num { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--azul); min-width:2.5rem; }
+.seg-tags { display:flex; gap:0.4rem; justify-content:center; flex-wrap:wrap; }
+.seg-tag {
+  padding:0.28rem 0.7rem; border-radius:20px;
+  border:1.5px solid var(--bg2); background:white;
+  font-size:0.78rem; font-weight:600; color:var(--azul);
+  cursor:pointer; transition:all 0.15s;
+}
+.seg-tag:hover, .seg-tag.ativo { background:var(--azul); color:white; border-color:var(--azul); }
+
+/* GUARD INPUTS */
+.guard-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.55rem; }
+.guard-badge {
+  width:24px; height:24px; border-radius:50%;
+  background:var(--azul); color:white;
+  font-size:0.7rem; font-weight:700; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.guard-input {
+  flex:1; padding:0.52rem 0.8rem;
+  border:1.5px solid var(--bg2); border-radius:9px;
+  font-family:'DM Sans',sans-serif; font-size:0.84rem;
+  color:var(--text); outline:none; transition:border 0.2s;
+}
+.guard-input:focus { border-color:var(--azul); }
+.guard-input::placeholder { color:#aac; }
+.guard-check-btn {
+  width:32px; height:32px; border-radius:50%;
+  border:1.5px solid var(--bg2); background:white;
+  cursor:pointer; font-size:0.85rem; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+}
+.guard-check-btn:hover { background:var(--bg2); }
+.guard-info { font-size:0.7rem; color:#888; margin:0 0 0.4rem 2rem; font-style:italic; min-height:14px; }
+.guard-info.ok { color:#2d7a5f; }
+
+/* BOTÕES */
+.btn-row { display:flex; gap:0.55rem; margin-top:1.1rem; }
+.btn-primary {
+  flex:2; padding:0.85rem 1rem;
+  background:var(--azul); color:white; border:none;
+  border-radius:11px; font-family:'DM Sans',sans-serif;
+  font-size:0.92rem; font-weight:600; cursor:pointer;
+  transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:0.4rem;
+}
+.btn-primary:hover { background:var(--azul-med); transform:translateY(-1px); box-shadow:0 6px 20px rgba(10,42,110,0.25); }
+.btn-primary:disabled { opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none; }
+.btn-secondary {
+  flex:1; padding:0.85rem 1rem;
+  background:var(--bg); color:var(--azul);
+  border:2px solid var(--bg2); border-radius:11px;
+  font-family:'DM Sans',sans-serif; font-size:0.9rem; font-weight:600;
+  cursor:pointer; transition:all 0.2s;
+}
+.btn-secondary:hover { background:var(--bg2); }
+.btn-cancel {
+  width:100%; background:none; border:none;
+  color:var(--azul-suave); font-size:0.8rem; cursor:pointer;
+  font-family:'DM Sans',sans-serif; text-decoration:underline;
+  margin-top:0.6rem; display:block; text-align:center;
+}
+</style>
+</head>
+<body>
+
+<script>
+  const WHATSAPP_NUM = "5511940052242";
+  const NOME_NEGOCIO = "Beraká — בְּרָכָה";
+</script>
+
+<header>
+  <div class="logo-tag">✨ Agendamento Online</div>
+  <h1 id="nome-header">Beraká — בְּרָכָה</h1>
+  <p class="subtitle">Bênção — Clique em uma data para agendar</p>
+</header>
+
+<div class="instrucao">
+  <span>👆</span> Toque em qualquer data disponível e fale comigo no WhatsApp!
+</div>
+
+<!-- BANNER BAR/BAT MITZVÁ -->
+<div style="background:linear-gradient(135deg,#04103a 0%,#0a2470 45%,#1a4fd0 100%);position:relative;overflow:hidden;padding:2.5rem 1.75rem;min-height:280px;display:flex;align-items:center;">
+  <!-- estrela decorativa fundo -->
+  <div style="position:absolute;right:-40px;top:50%;transform:translateY(-50%);font-size:20rem;line-height:1;color:rgba(255,255,255,0.04);pointer-events:none;font-family:serif;user-select:none;">✡</div>
+  <!-- brilho -->
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(100,160,255,0.15) 0%,transparent 60%);pointer-events:none;"></div>
+
+  <div style="position:relative;z-index:2;max-width:860px;margin:0 auto;width:100%;">
+    <!-- tag -->
+    <div style="display:inline-block;font-size:0.65rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:#a8c8ff;margin-bottom:0.8rem;background:rgba(168,200,255,0.15);padding:0.3rem 0.85rem;border-radius:20px;border:1px solid rgba(168,200,255,0.3);">✡️ Especialidade</div>
+
+    <!-- titulo -->
+    <div style="font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,2.8rem);font-weight:700;color:white;line-height:1.05;margin-bottom:0.25rem;text-shadow:0 2px 20px rgba(0,0,0,0.3);">Bar &amp; Bat Mitzvá</div>
+
+    <!-- hebraico -->
+    <div style="font-size:1rem;color:rgba(168,200,255,0.7);margin-bottom:0.85rem;letter-spacing:0.06em;">בַּר מִצְוָה · בַּת מִצְוָה</div>
+
+    <!-- descricao -->
+    <div style="font-size:0.88rem;color:rgba(255,255,255,0.68);line-height:1.65;margin-bottom:1.1rem;max-width:420px;">Segurança especializada para o momento mais especial da vida judaica. Equipe discreta, profissional e de confiança.</div>
+
+    <!-- badges -->
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <span style="font-size:0.74rem;font-weight:600;background:rgba(255,255,255,0.12);color:white;padding:0.35rem 0.85rem;border-radius:20px;border:1px solid rgba(255,255,255,0.22);">🛡️ Segurança</span>
+      <span style="font-size:0.74rem;font-weight:600;background:rgba(255,255,255,0.12);color:white;padding:0.35rem 0.85rem;border-radius:20px;border:1px solid rgba(255,255,255,0.22);">👔 Formal</span>
+      <span style="font-size:0.74rem;font-weight:600;background:rgba(255,255,255,0.12);color:white;padding:0.35rem 0.85rem;border-radius:20px;border:1px solid rgba(255,255,255,0.22);">⭐ Especializado</span>
+    </div>
+
+
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="nav-mes" id="calendario-section">
+    <button class="nav-btn" onclick="mudarMes(-1)">‹</button>
+    <div class="mes-titulo">
+      <span id="label-mes"></span>
+      <small id="label-ano"></small>
+    </div>
+    <button class="nav-btn" onclick="mudarMes(1)">›</button>
+  </div>
+
+  <div class="calendario">
+    <div class="dias-semana">
+      <div class="dia-semana">Dom</div>
+      <div class="dia-semana">Seg</div>
+      <div class="dia-semana">Ter</div>
+      <div class="dia-semana">Qua</div>
+      <div class="dia-semana">Qui</div>
+      <div class="dia-semana">Sex</div>
+      <div class="dia-semana">Sáb</div>
+    </div>
+    <div class="grade" id="grade"></div>
+  </div>
+
+  <div class="legenda">
+    <div class="leg-item"><div class="leg-dot" style="background:#0a2a6e"></div>Disponível</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#a8c8ff"></div>Hoje</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#ddd"></div>Passado</div>
+  </div>
+
+  <div class="card-info">
+    <div class="ico">💬</div>
+    <div>
+      <h3>Como funciona?</h3>
+      <p>Escolha a data → selecione a festa → quantidade de seguranças → nomes → WhatsApp!</p>
+    </div>
+  </div>
+
+
+
+</div>
+
+<footer>© <span id="ano-footer"></span> <span id="footer-nome"></span> — Agendamento via WhatsApp</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+
+    <!-- BARRA DE STEPS -->
+    <div class="steps-bar" style="gap:0;">
+      <div class="sdot ativo" id="sd1">1</div>
+      <div class="sline" id="sl1"></div>
+      <div class="sdot" id="sd2">2</div>
+      <div class="sline" id="sl2"></div>
+      <div class="sdot" id="sd3">3</div>
+      <div class="sline" id="sl3"></div>
+      <div class="sdot" id="sd4">4</div>
+      <div class="sline" id="sl4"></div>
+      <div class="sdot" id="sd5">5</div>
+    </div>
+    <div class="steps-labels" style="justify-content:space-between;">
+      <span>Evento</span>
+      <span>Qtd</span>
+      <span>Nomes</span>
+      <span>Local</span>
+      <span>Hora</span>
+    </div>
+
+    <div class="modal-data" id="modal-data-label"></div>
+
+    <!-- STEP 1: FESTA -->
+    <div class="step-pane ativo" id="pane1">
+      <div class="step-icon">✡️</div>
+      <div class="step-titulo">Qual é a sua festa?</div>
+      <div class="festas-grid">
+        <div class="festa-card" id="fc-bar" onclick="selecionarFesta('fc-bar','Bar/Bat Mitzvá')">
+          <div class="femoji">🎉</div>
+          <div class="fnome">Bar/Bat Mitzvá</div>
+          <div class="fheb">בַּר/בַּת מִצְוָה</div>
+        </div>
+        <div class="festa-card" id="fc-cas" onclick="selecionarFesta('fc-cas','Casamento Judaico')">
+          <div class="femoji">💍</div>
+          <div class="fnome">Casamento</div>
+          <div class="fheb">חֲתֻנָּה</div>
+        </div>
+        <div class="festa-card" id="fc-jan" onclick="selecionarFesta('fc-jan','Jantar')">
+          <div class="femoji">🍽️</div>
+          <div class="fnome">Jantar</div>
+          <div class="fheb">סְעוּדָה</div>
+        </div>
+        <div class="festa-card" id="fc-ani" onclick="selecionarFesta('fc-ani','Aniversário Particular')">
+          <div class="femoji">🎂</div>
+          <div class="fnome">Aniversário</div>
+          <div class="fheb">יוֹם הוּלֶדֶת</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn1-next" onclick="irStep(2)" disabled>Próximo →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: QUANTIDADE -->
+    <div class="step-pane" id="pane2">
+      <div class="step-icon">🛡️</div>
+      <div class="step-titulo">Quantos seguranças?</div>
+      <div class="seg-box">
+        <div class="seg-counter">
+          <button class="seg-btn" onclick="alterarSeg(-1)">−</button>
+          <span class="seg-num" id="seg-num">1</span>
+          <button class="seg-btn" onclick="alterarSeg(1)">+</button>
+        </div>
+        <div class="seg-tags" id="seg-tags">
+          <span class="seg-tag ativo" onclick="definirSeg(1)">1</span>
+          <span class="seg-tag" onclick="definirSeg(2)">2</span>
+          <span class="seg-tag" onclick="definirSeg(3)">3</span>
+          <span class="seg-tag" onclick="definirSeg(4)">4</span>
+          <span class="seg-tag" onclick="definirSeg(5)">5</span>
+          <span class="seg-tag" onclick="definirSeg(6)">6+</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="irStep(1)">← Voltar</button>
+        <button class="btn-primary" onclick="irStep(3)">Próximo → Nomes</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: NOMES -->
+    <div class="step-pane" id="pane3">
+      <div class="step-icon">👤</div>
+      <div class="step-titulo">Nome dos seguranças</div>
+      <p style="text-align:center;font-size:0.78rem;color:var(--azul-suave);margin-bottom:0.9rem">
+        Clique em 🔍 para verificar disponibilidade na data
+      </p>
+      <div id="guard-inputs"></div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="irStep(2)">← Voltar</button>
+        <button class="btn-primary" onclick="irStep(4)">Próximo → Endereço 📍</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: ENDEREÇO -->
+    <div class="step-pane" id="pane4">
+      <div class="step-icon">📍</div>
+      <div class="step-titulo">Endereço do Evento</div>
+      <p style="text-align:center;font-size:0.78rem;color:var(--azul-suave);margin-bottom:1.1rem">Onde vai ser realizado o evento?</p>
+      <div style="margin-bottom:0.9rem;">
+        <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--azul);margin-bottom:0.4rem;letter-spacing:0.03em;">📍 Endereço completo</label>
+        <input id="inp-endereco" type="text" placeholder="Rua, número, bairro, cidade..." maxlength="150"
+          style="width:100%;padding:0.7rem 0.9rem;border:1.5px solid var(--bg2);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.86rem;color:var(--text);outline:none;transition:border 0.2s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='var(--azul)'" onblur="this.style.borderColor='var(--bg2)'">
+      </div>
+      <div style="margin-bottom:0.9rem;">
+        <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--azul);margin-bottom:0.4rem;letter-spacing:0.03em;">🏛️ Nome do local (opcional)</label>
+        <input id="inp-local" type="text" placeholder="Ex: Buffet Royal, Salão das Flores..." maxlength="100"
+          style="width:100%;padding:0.7rem 0.9rem;border:1.5px solid var(--bg2);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.86rem;color:var(--text);outline:none;transition:border 0.2s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='var(--azul)'" onblur="this.style.borderColor='var(--bg2)'">
+      </div>
+      <div style="display:flex;gap:0.6rem;margin-top:1.1rem;">
+        <button class="btn-secondary" onclick="irStep(3)">← Voltar</button>
+        <button class="btn-primary" onclick="irStep(5)">Próximo → Horário 🕐</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: HORÁRIO -->
+    <div class="step-pane" id="pane5">
+      <div class="step-icon">🕐</div>
+      <div class="step-titulo">Horário do Evento</div>
+      <p style="text-align:center;font-size:0.78rem;color:var(--azul-suave);margin-bottom:1.1rem">Qual será o horário de início e término?</p>
+      <div style="margin-bottom:1rem;">
+        <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--azul);margin-bottom:0.4rem;letter-spacing:0.03em;">🟢 Horário de início</label>
+        <input id="inp-inicio" type="time"
+          style="width:100%;padding:0.75rem 0.9rem;border:2px solid var(--bg2);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--text);outline:none;transition:border 0.2s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='var(--azul)'" onblur="this.style.borderColor='var(--bg2)'">
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--azul);margin-bottom:0.4rem;letter-spacing:0.03em;">🔴 Horário de término</label>
+        <input id="inp-fim" type="time"
+          style="width:100%;padding:0.75rem 0.9rem;border:2px solid var(--bg2);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--text);outline:none;transition:border 0.2s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='var(--azul)'" onblur="this.style.borderColor='var(--bg2)'">
+      </div>
+      <div style="margin-bottom:0.9rem;">
+        <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--azul);margin-bottom:0.4rem;letter-spacing:0.03em;">📝 Observações (opcional)</label>
+        <textarea id="inp-obs" placeholder="Alguma informação extra..." maxlength="200" rows="2"
+          style="width:100%;padding:0.65rem 0.9rem;border:1.5px solid var(--bg2);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.86rem;color:var(--text);outline:none;resize:none;transition:border 0.2s;box-sizing:border-box;"
+          onfocus="this.style.borderColor='var(--azul)'" onblur="this.style.borderColor='var(--bg2)'"></textarea>
+      </div>
+      <div style="display:flex;gap:0.6rem;margin-top:1.1rem;">
+        <button class="btn-secondary" onclick="irStep(4)">← Voltar</button>
+        <button class="btn-primary" onclick="confirmarWhatsApp()">💬 Enviar WhatsApp</button>
+      </div>
+    </div>
+
+    <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+  // Init
+  document.getElementById('nome-header').textContent = NOME_NEGOCIO;
+  document.getElementById('footer-nome').textContent = NOME_NEGOCIO;
+  document.getElementById('ano-footer').textContent = new Date().getFullYear();
+
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const MESES_MIN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+  let hoje = new Date();
+  let mesAtual = hoje.getMonth();
+  let anoAtual = hoje.getFullYear();
+
+  function renderCalendario() {
+    document.getElementById('label-mes').textContent = MESES[mesAtual];
+    document.getElementById('label-ano').textContent = anoAtual;
+    const grade = document.getElementById('grade');
+    grade.innerHTML = '';
+    const primeiro = new Date(anoAtual, mesAtual, 1).getDay();
+    const total = new Date(anoAtual, mesAtual + 1, 0).getDate();
+    for (let i = 0; i < primeiro; i++) {
+      const v = document.createElement('div');
+      v.className = 'cel vazio';
+      grade.appendChild(v);
+    }
+    for (let d = 1; d <= total; d++) {
+      const dt = new Date(anoAtual, mesAtual, d);
+      const ds = dt.getDay();
+      const eHoje = d === hoje.getDate() && mesAtual === hoje.getMonth() && anoAtual === hoje.getFullYear();
+      const ePassado = dt < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+      const eFds = ds === 0 || ds === 6;
+      const cel = document.createElement('div');
+      let cls = 'cel';
+      if (eHoje) cls += ' hoje';
+      if (ePassado) cls += ' passado';
+      if (eFds) cls += ' fds';
+      cel.className = cls;
+      cel.innerHTML = '<span class="num">' + d + '</span>' + (!ePassado ? '<span class="wicon">💬</span>' : '');
+      if (!ePassado) cel.addEventListener('click', () => abrirModal(d, mesAtual, anoAtual));
+      grade.appendChild(cel);
+    }
+  }
+
+  function mudarMes(dir) {
+    mesAtual += dir;
+    if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
+    if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
+    renderCalendario();
+  }
+
+  // Modal state
+  let _dia = null, _mes = null, _ano = null, _festa = null, _segQtd = 1;
+
+  function abrirModal(d, m, a) {
+    _dia = d; _mes = m; _ano = a; _festa = null; _segQtd = 1;
+    document.getElementById('modal-data-label').textContent = '📅 ' + d + ' de ' + MESES_MIN[m] + ' de ' + a;
+    ['fc-bar','fc-cas','fc-jan','fc-ani'].forEach(function(id) {
+      document.getElementById(id).classList.remove('sel');
+    });
+    document.getElementById('btn1-next').disabled = true;
+    atualizarSeg(1);
+    document.getElementById('guard-inputs').innerHTML = '';
+    ['inp-endereco','inp-local','inp-inicio','inp-fim','inp-obs'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    irStep(1);
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  function fecharModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) fecharModal();
+  });
+
+  function irStep(n) {
+    for (var i = 1; i <= 5; i++) {
+      var pane = document.getElementById('pane' + i);
+      if (pane) pane.className = 'step-pane' + (i === n ? ' ativo' : '');
+      var dot = document.getElementById('sd' + i);
+      if (dot) dot.className = 'sdot' + (i === n ? ' ativo' : (i < n ? ' feito' : ''));
+    }
+    for (var i = 1; i <= 4; i++) {
+      var line = document.getElementById('sl' + i);
+      if (line) line.className = 'sline' + (i < n ? ' feito' : '');
+    }
+    if (n === 3) renderGuardInputs();
+  }
+
+  function selecionarFesta(id, nome) {
+    ['fc-bar','fc-cas','fc-jan','fc-ani'].forEach(function(fid) {
+      document.getElementById(fid).classList.remove('sel');
+    });
+    document.getElementById(id).classList.add('sel');
+    _festa = nome;
+    document.getElementById('btn1-next').disabled = false;
+  }
+
+  function alterarSeg(delta) {
+    atualizarSeg(Math.max(1, Math.min(20, _segQtd + delta)));
+  }
+
+  function definirSeg(val) {
+    atualizarSeg(val === '6+' || val === 6 ? 6 : parseInt(val));
+  }
+
+  function atualizarSeg(n) {
+    _segQtd = n;
+    document.getElementById('seg-num').textContent = n;
+    document.querySelectorAll('.seg-tag').forEach(function(t) {
+      t.classList.toggle('ativo', t.textContent == n || (t.textContent === '6+' && n >= 6));
+    });
+  }
+
+  function renderGuardInputs() {
+    var cont = document.getElementById('guard-inputs');
+    cont.innerHTML = '';
+    for (var i = 1; i <= _segQtd; i++) {
+      cont.innerHTML += '<div class="guard-row">' +
+        '<div class="guard-badge">' + i + '</div>' +
+        '<input class="guard-input" id="gi-' + i + '" type="text" placeholder="Nome do ' + i + 'º segurança..." maxlength="50">' +
+        '<button class="guard-check-btn" onclick="verificarDisp(' + i + ')" title="Verificar disponibilidade">🔍</button>' +
+        '</div>' +
+        '<div class="guard-info" id="ginfo-' + i + '"></div>';
+    }
+  }
+
+  function verificarDisp(i) {
+    var nome = document.getElementById('gi-' + i).value.trim();
+    var info = document.getElementById('ginfo-' + i);
+    if (!nome) { info.textContent = '⚠️ Digite o nome primeiro.'; return; }
+    info.textContent = '⏳ Consultando via WhatsApp...';
+    var data = _dia + ' de ' + MESES_MIN[_mes] + ' de ' + _ano;
+    var msg = 'Olá! Preciso verificar a disponibilidade do segurança *' + nome + '* para o dia *' + data + '*. Ele está disponível? 🛡️';
+    setTimeout(function() {
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var waUrl = isMobile
+      ? 'https://wa.me/' + WHATSAPP_NUM + '?text=' + encodeURIComponent(msg)
+      : 'https://web.whatsapp.com/send?phone=' + WHATSAPP_NUM + '&text=' + encodeURIComponent(msg);
+    window.open(waUrl, '_blank');
+      info.textContent = '✅ Consulta enviada para ' + nome + '!';
+      info.className = 'guard-info ok';
+    }, 400);
+  }
+
+  function confirmarWhatsApp() {
+    var data = _dia + ' de ' + MESES_MIN[_mes] + ' de ' + _ano;
+    var segTexto = _segQtd >= 6 ? '6 ou mais' : String(_segQtd);
+    var nomes = [];
+    for (var i = 1; i <= _segQtd; i++) {
+      var v = document.getElementById('gi-' + i);
+      if (v && v.value.trim()) nomes.push(v.value.trim());
+    }
+    var nomesTexto = nomes.length ? nomes.join(', ') : 'a definir';
+    var endereco = document.getElementById('inp-endereco') ? document.getElementById('inp-endereco').value.trim() : '';
+    var local    = document.getElementById('inp-local')    ? document.getElementById('inp-local').value.trim()    : '';
+    var inicio   = document.getElementById('inp-inicio')   ? document.getElementById('inp-inicio').value           : '';
+    var fim      = document.getElementById('inp-fim')      ? document.getElementById('inp-fim').value              : '';
+    var obs      = document.getElementById('inp-obs')      ? document.getElementById('inp-obs').value.trim()       : '';
+
+    var msg = 'Olá! Gostaria de verificar a *disponibilidade e o valor* para o seguinte evento:\n\n';
+    msg += '🎉 *Evento:* ' + _festa + '\n';
+    msg += '📅 *Data:* ' + data + '\n';
+    msg += '🛡️ *Seguranças:* ' + segTexto + ' (' + nomesTexto + ')\n';
+    if (local || endereco) msg += '📍 *Local:* ' + (local ? local + (endereco ? ' — ' + endereco : '') : endereco) + '\n';
+    if (inicio) msg += '🕐 *Início:* ' + inicio + '\n';
+    if (fim)    msg += '🕗 *Término:* ' + fim + '\n';
+    if (obs)    msg += '📝 *Obs:* ' + obs + '\n';
+    msg += '\nAguardo retorno! 🙏✡️';
+
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var waUrl = isMobile
+      ? 'https://wa.me/' + WHATSAPP_NUM + '?text=' + encodeURIComponent(msg)
+      : 'https://web.whatsapp.com/send?phone=' + WHATSAPP_NUM + '&text=' + encodeURIComponent(msg);
+    window.open(waUrl, '_blank');
+    fecharModal();
+    toast('✡️ WhatsApp aberto!');
+  }
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2800);
+  }
+
+  renderCalendario();
+</script>
+</body>
+</html>
